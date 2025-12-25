@@ -1,0 +1,32 @@
+services:
+  backend:
+    image: python:3.11-slim
+    container_name: ctf_backend
+    working_dir: /app
+    volumes:
+      - ./backend:/app:ro
+    environment:
+      FLAG: "FLAG{example_flag}"
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && python backend.py"
+    networks:
+      - ctfnet
+
+  proxy:
+    image: python:3.11-slim
+    container_name: ctf_proxy
+    working_dir: /app
+    volumes:
+      - ./proxy:/app:ro
+    ports:
+      - "1900:80"
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: "http://backend:5000"
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && python proxy.py"
+    networks:
+      - ctfnet
+
+networks:
+  ctfnet:
+    driver: bridge
